@@ -8,7 +8,7 @@
 
 ## Структура репозитория
 ```text
-├── lab2_spark_comparison.ipynb   # Основной Jupyter Notebook с кодом, замерами, графиками и выводами (Части 1–7)
+├── lab2_big_data.ipynb           # Основной Jupyter Notebook с кодом, замерами, графиками и выводами (Части 1–7)
 ├── gpu/
 │   └── README.md                 # Отчёт по Части 6 (Трек A: Polars и DuckDB против Pandas на CPU)
 ├── requirements.txt              # Зависимости Python для воспроизведения окружения
