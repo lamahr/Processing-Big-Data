@@ -8,11 +8,28 @@
 
 ## Структура репозитория
 ```text
-├── lab2_big_data.ipynb   # Основной Jupyter Notebook с кодом, замерами, графиками и выводами (Части 1–7)
+├── lab2_spark_comparison.ipynb   # Основной Jupyter Notebook с кодом, замерами, графиками и выводами (Части 1–7)
 ├── gpu/
 │   └── README.md                 # Отчёт по Части 6 (Трек A: Polars и DuckDB против Pandas на CPU)
+├── requirements.txt              # Зависимости Python для воспроизведения окружения
 └── README.md                     # Описание проекта и инструкция по запуску
 ```
+
+## Инструкция по запуску
+1. Клонируйте репозиторий и перейдите в его директорию:
+   ```bash
+   git clone <URL-вашего-репозитория>
+   cd <имя-папки-репозитория>
+   ```
+2. Установите зависимости (для запуска PySpark требуется установленная Java JDK 11/17):
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. Скачайте файл `2019-Nov.csv` с Kaggle и поместите его в корень проекта рядом с ноутбуком.
+4. Откройте Jupyter Notebook и запустите все ячейки последовательно (**Kernel → Restart & Run All**):
+   ```bash
+   jupyter notebook lab2_spark_comparison.ipynb
+   ```
 
 ## Краткие итоги анализа
 1. **Производительность (Pandas vs Dask vs PySpark):**
