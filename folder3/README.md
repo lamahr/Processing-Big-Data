@@ -33,9 +33,6 @@
 │       └── clickstream_suite.json       # Набор правил контроля качества данных (Expectation Suite)
 ├── tests/
 │   └── test_pipeline.py                 # Модульные и интеграционные автотесты на pytest
-├── .github/
-│   └── workflows/
-│       └── ci.yml                       # Конфигурация CI/CD для автоматического прогона pytest и dbt compile
 ├── requirements.txt                     # Зависимости Python
 └── README.md                            # Описание проекта и инструкция по запуску
 ```
