@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: stg_events
+    columns:
+      - name: idempotency_key
+        tests:
+          - unique
+          - not_null
+      - name: event_type
+        tests:
+          - accepted_values:
+              values: ['view', 'cart', 'purchase']
+
+  - name: fct_daily_demand
+    columns:
+      - name: event_date
+        tests:
+          - not_null
+      - name: cat_level_1
+        tests:
+          - not_null
+
+  - name: mart_demand_forecast_7d
+    columns:
+      - name: forecast_id
+        tests:
+          - unique
+          - not_null
+      - name: predicted_purchases_qty
+        tests:
+          - not_null

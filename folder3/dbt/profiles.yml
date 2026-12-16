@@ -1,0 +1,7 @@
+demand_duckdb:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: 'C:/Users/jacob/Documents/Jupyter Notebooks/lab3_work/warehouse/demand_dwh.duckdb'
+      threads: 4
