@@ -1,0 +1,19 @@
+groups:
+  - name: streaming_fraud_alerts
+    rules:
+      - alert: HighInferenceLatencyP95
+        expr: histogram_quantile(0.95, rate(stream_e2e_latency_ms_bucket[1m])) > 75
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Задержка обработки p95 превысила SLA 75 мс"
+          description: "Текущая p95 задержка превышает 75 мс (уникальное требование варианта 5)"
+      - alert: DataDriftDetectedPSI
+        expr: stream_data_drift_psi > 0.2
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Обнаружен Data Drift (PSI > 0.20)"
+          description: "Распределение сумм транзакций отклонилось от референсного окна"

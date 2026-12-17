@@ -1,0 +1,48 @@
+{
+  "title": "Real-Time Fraud Detection Streaming Dashboard (Lab 5)",
+  "uid": "lab5-fraud-stream",
+  "schemaVersion": 36,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "End-to-End Latency p50 / p95 / p99 (SLA p95 < 75 ms)",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "targets": [
+        {"expr": "histogram_quantile(0.50, rate(stream_e2e_latency_ms_bucket[1m]))", "legendFormat": "p50 (ms)"},
+        {"expr": "histogram_quantile(0.95, rate(stream_e2e_latency_ms_bucket[1m]))", "legendFormat": "p95 (ms) [SLA < 75]"},
+        {"expr": "histogram_quantile(0.99, rate(stream_e2e_latency_ms_bucket[1m]))", "legendFormat": "p99 (ms)"}
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Events Throughput & Fraud Alerts / sec",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "targets": [
+        {"expr": "rate(stream_events_processed_total[1m])", "legendFormat": "Events/sec"},
+        {"expr": "rate(stream_fraud_alerts_total[1m])", "legendFormat": "Fraud Alerts/sec"},
+        {"expr": "rate(stream_late_events_total[1m])", "legendFormat": "Late Events/sec"}
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Data Drift (PSI Score, Threshold = 0.20)",
+      "type": "gauge",
+      "gridPos": {"x": 0, "y": 8, "w": 8, "h": 7},
+      "targets": [{"expr": "stream_data_drift_psi", "legendFormat": "PSI"}]
+    },
+    {
+      "id": 4,
+      "title": "State Management: Active Keys & Checkpoint Duration",
+      "type": "timeseries",
+      "gridPos": {"x": 8, "y": 8, "w": 16, "h": 7},
+      "targets": [
+        {"expr": "stream_state_keys_count", "legendFormat": "Active User Keys"},
+        {"expr": "stream_checkpoint_duration_sec * 1000", "legendFormat": "Checkpoint Duration (ms)"}
+      ]
+    }
+  ]
+}
