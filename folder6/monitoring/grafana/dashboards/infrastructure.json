@@ -1,0 +1,26 @@
+{
+  "title": "1. Infrastructure & Cost Tiering Dashboard (Lab 6)",
+  "uid": "lab6-infra",
+  "schemaVersion": 36,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Storage Cost Savings via Data Tiering (%, Target >= 50%)",
+      "type": "gauge",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "targets": [{"expr": "storage_tiering_savings_pct", "legendFormat": "Savings (%)"}]
+    },
+    {
+      "id": 2,
+      "title": "System Availability SLA (>= 99.9%) & Cost per Job ($)",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "targets": [
+        {"expr": "system_availability_ratio * 100", "legendFormat": "Availability (%)"},
+        {"expr": "bigdata_cost_per_job_usd", "legendFormat": "Cost per Job ($)"}
+      ]
+    }
+  ]
+}

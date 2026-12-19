@@ -1,0 +1,27 @@
+groups:
+  - name: bigdata_devops_alerts
+    rules:
+      - alert: HighShuffleSpill
+        expr: spark_shuffle_spill_memory > 1000000000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Высокий spill в Spark shuffle"
+          description: "Spill превысил 1 ГБ"
+      - alert: HighDataDrift
+        expr: data_drift_psi_score > 0.2
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Высокий data drift (PSI > 0.2)"
+          description: "Data drift score {{ $value }} > 0.2"
+      - alert: StorageSavingsBelowTarget
+        expr: storage_tiering_savings_pct < 50
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Нарушено требование варианта 5: экономия на хранении < 50%"
+          description: "Текущая экономия через Data Tiering ниже 50%"

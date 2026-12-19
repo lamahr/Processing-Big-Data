@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spark-operator
+  namespace: spark-operator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: spark-operator
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: spark-operator
+    spec:
+      containers:
+        - name: spark-operator
+          image: kubeflow/spark-operator:v1beta2-1.3.8-3.1.1
+          args:
+            - -v=2
+            - -namespace=default
+            - -enable-webhook=true
+          resources:
+            limits:
+              cpu: "500m"
+              memory: "512Mi"

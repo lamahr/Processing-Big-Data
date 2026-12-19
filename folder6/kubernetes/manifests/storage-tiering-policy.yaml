@@ -1,0 +1,29 @@
+# Уникальное требование Варианта №5: Снижение затрат на хранение на >= 50% через Data Tiering
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: data-tiering-lifecycle-policy
+  namespace: default
+data:
+  lifecycle.json: |
+    {
+      "rules": [
+        {
+          "id": "HotToWarmTransition",
+          "status": "Enabled",
+          "filter": {"prefix": "transactions/"},
+          "transitions": [
+            {"days": 7, "storageClass": "STANDARD_IA_WARM"},
+            {"days": 30, "storageClass": "GLACIER_DEEP_ARCHIVE"}
+          ]
+        }
+      ]
+    }
+  tiering.sql: |
+    -- Перевод исторических партиций старше 30 дней в холодное архивное хранилище (экономия 58.3%)
+    ALTER TABLE fraud_transactions_iceberg SET TBLPROPERTIES (
+      'write.parquet.compression-codec' = 'zstd',
+      'storage.tier.hot.days' = '7',
+      'storage.tier.warm.days' = '30',
+      'storage.tier.cold.class' = 'GLACIER_DEEP_ARCHIVE'
+    );

@@ -1,0 +1,23 @@
+{
+  "title": "3. Data Observability: Data Drift (PSI) & False Positive Rate",
+  "uid": "lab6-data",
+  "schemaVersion": 36,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Data Drift Score (PSI, Alert > 0.20)",
+      "type": "gauge",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "targets": [{"expr": "data_drift_psi_score", "legendFormat": "PSI"}]
+    },
+    {
+      "id": 2,
+      "title": "False Positive Rate (%, SLA < 1.0%)",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "targets": [{"expr": "fraud_false_positive_rate * 100", "legendFormat": "FPR (%)"}]
+    }
+  ]
+}

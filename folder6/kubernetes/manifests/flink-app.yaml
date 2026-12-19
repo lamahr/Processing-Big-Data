@@ -1,0 +1,74 @@
+apiVersion: flink.apache.org/v1beta1
+kind: FlinkDeployment
+metadata:
+  name: fraud-detection-flink-stream
+  namespace: default
+spec:
+  image: flink:1.18.1-scala_2.12
+  flinkVersion: v1_18
+  serviceAccount: flink
+  flinkConfiguration:
+    taskmanager.numberOfTaskSlots: "4"
+    state.backend: rocksdb
+    state.checkpoints.dir: s3://fraud-lakehouse/flink/checkpoints
+    execution.checkpointing.interval: "5000"
+    execution.checkpointing.mode: EXACTLY_ONCE
+  jobManager:
+    resource:
+      memory: "4096m"
+      cpu: 2
+    replicas: 1
+  taskManager:
+    resource:
+      memory: "8192m"
+      cpu: 4
+    replicas: 3
+  job:
+    jarURI: local:///opt/flink/usrlib/fraud-streaming.jar
+    parallelism: 8
+    upgradeMode: stateful
+    savepointPath: "s3://fraud-lakehouse/flink/savepoints"
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: flink-taskmanager-stateful
+  namespace: default
+spec:
+  serviceName: flink-taskmanager
+  replicas: 3
+  selector:
+    matchLabels:
+      app: flink
+      component: taskmanager
+  template:
+    metadata:
+      labels:
+        app: flink
+        component: taskmanager
+    spec:
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchExpressions:
+                  - key: app
+                    operator: In
+                    values:
+                      - flink
+              topologyKey: "kubernetes.io/hostname"
+      containers:
+        - name: taskmanager
+          image: flink:1.18.1-scala_2.12
+          volumeMounts:
+            - name: flink-storage
+              mountPath: /opt/flink/state
+  volumeClaimTemplates:
+    - metadata:
+        name: flink-storage
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: "ssd"
+        resources:
+          requests:
+            storage: 100Gi

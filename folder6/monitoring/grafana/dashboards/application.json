@@ -1,0 +1,29 @@
+{
+  "title": "2. Application Metrics: Latency, Shuffle Spill & Checkpoints",
+  "uid": "lab6-app",
+  "schemaVersion": 36,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Fraud Inference Latency p50 / p95 (SLA < 50 ms)",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "targets": [
+        {"expr": "histogram_quantile(0.50, rate(inference_latency_ms_bucket[1m]))", "legendFormat": "p50 (ms)"},
+        {"expr": "histogram_quantile(0.95, rate(inference_latency_ms_bucket[1m]))", "legendFormat": "p95 (ms)"}
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Spark Shuffle Spill (MB) & Flink Checkpoint (ms)",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "targets": [
+        {"expr": "spark_shuffle_spill_memory / 1048576", "legendFormat": "Shuffle Spill (MB)"},
+        {"expr": "flink_checkpoint_duration_sec * 1000", "legendFormat": "Checkpoint (ms)"}
+      ]
+    }
+  ]
+}

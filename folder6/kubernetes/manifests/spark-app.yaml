@@ -1,0 +1,63 @@
+apiVersion: sparkoperator.k8s.io/v1beta2
+kind: SparkApplication
+metadata:
+  name: fraud-detection-spark-batch
+  namespace: default
+spec:
+  type: Python
+  mode: cluster
+  image: "fraud-spark-custom:v1.0"
+  imagePullPolicy: IfNotPresent
+  mainApplicationFile: "local:///opt/bigdata/batch_training.py"
+  sparkVersion: "3.3.0"
+  sparkConf:
+    "spark.kubernetes.driver.pod.name": "fraud-spark-driver"
+    "spark.kubernetes.executor.limit.cores": "8"
+    "spark.executor.instances": "10"
+    "spark.executor.memory": "16g"
+    "spark.executor.memoryOverhead": "8g"
+    "spark.driver.memory": "8g"
+    "spark.memory.fraction": "0.6"
+    "spark.sql.shuffle.partitions": "200"
+    "spark.dynamicAllocation.enabled": "true"
+    "spark.dynamicAllocation.minExecutors": "5"
+    "spark.dynamicAllocation.maxExecutors": "100"
+    "spark.dynamicAllocation.initialExecutors": "10"
+    "spark.shuffle.service.enabled": "true"
+  hadoopConf:
+    "fs.s3a.connection.ssl.enabled": "true"
+  restartPolicy:
+    type: OnFailure
+    onFailureRetryInterval: 10
+    maxRetryAttempts: 3
+  driver:
+    cores: 2
+    memory: "8g"
+    serviceAccount: spark
+    nodeSelector:
+      node.kubernetes.io/instance-type: m5.xlarge
+    tolerations:
+      - key: "on-demand"
+        operator: "Equal"
+        value: "true"
+        effect: "NoSchedule"
+  executor:
+    cores: 8
+    memory: "16g"
+    nodeSelector:
+      node.kubernetes.io/instance-type: c5.4xlarge
+    affinity:
+      podAntiAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchExpressions:
+                - key: spark-role
+                  operator: In
+                  values:
+                    - executor
+            topologyKey: "kubernetes.io/hostname"
+    tolerations:
+      - key: "spot"
+        operator: "Equal"
+        value: "true"
+        effect: "NoSchedule"

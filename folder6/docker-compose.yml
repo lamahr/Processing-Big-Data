@@ -1,0 +1,80 @@
+services:
+  spark-worker:
+    build: ./docker/spark
+    container_name: lab6_spark_jvm
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+        reservations:
+          cpus: "0.5"
+          memory: 512M
+    environment:
+      JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
+      SPARK_EXECUTOR_MEMORY: "16g"
+      SPARK_EXECUTOR_MEMORY_OVERHEAD: "8g"
+
+  flink-jobmanager:
+    image: flink:1.18.1-scala_2.12
+    container_name: lab6_flink_ui
+    ports:
+      - "8081:8081"
+    command: jobmanager
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+    environment:
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: flink-jobmanager
+
+  model_server:
+    build: ./docker/model_server
+    container_name: lab6_model_server
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./kubernetes:/app/kubernetes
+      - ./tests:/app/tests
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 1G
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    container_name: lab6_prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml
+
+  grafana:
+    image: grafana/grafana:10.4.0
+    container_name: lab6_grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards
+    depends_on:
+      - prometheus
+
+  load-generator:
+    build: ./load_generator
+    container_name: lab6_load_generator
+    depends_on:
+      - model_server
+    environment:
+      TARGET_URL: "http://model_server:8000/predict"
+      RPS: "25"

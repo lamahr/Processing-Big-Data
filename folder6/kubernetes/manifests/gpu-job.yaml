@@ -1,0 +1,33 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: spark-gpu-batch-scoring
+  namespace: default
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: OnFailure
+      nodeSelector:
+        accelerator: nvidia-gpu
+      tolerations:
+        - key: "https://nvidia.com"
+          operator: "Exists"
+          effect: "NoSchedule"
+      containers:
+        - name: spark-gpu
+          image: apache/spark:v3.3.0
+          args:
+            - "spark-submit"
+            - "--conf"
+            - "spark.plugins=com.nvidia.spark.SQLPlugin"
+            - "--conf"
+            - "spark.task.resource.gpu.amount=0.25"
+            - "local:///opt/spark/work-dir/gpu_fraud_features.py"
+          resources:
+            limits:
+              https://nvidia.com: 1
+            requests:
+              cpu: "4"
+              memory: "16Gi"
+              https://nvidia.com: 1
